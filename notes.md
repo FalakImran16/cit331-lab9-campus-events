@@ -95,6 +95,7 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
 
    ## Task 7: attack table
 | # | What I did | What happened | Code that stopped it |
+| --- | --- | --- | --- |
 | 1 | Added an event with title `<img src=x onerror=alert(1)>` in `add.php` and viewed `events.php` | Shown as plain text; no alert popup ran | Output escaping via `e()` (`htmlspecialchars()`) when rendering event titles |
 | 2 | Opened `events.php?q=<script>alert(1)</script>` | Shown as literal text inside the search input; no script executed | Output escaping via `e()` on the search query value |
 | 3 | Opened `delete.php` directly in the browser address bar (GET) | Returned `405 Method Not Allowed`; `events.json` and `uploads/` unchanged | POST-only method guard in `delete.php` |
