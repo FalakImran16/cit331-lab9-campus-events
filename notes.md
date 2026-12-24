@@ -11,3 +11,15 @@ array_map(), array_filter(), and array_reduce().
 A comparison callback function. The spaceship operator (<=>) returns -1 (less than), 0 (equal), or 1 (greater than).
 5. Why is an array of records the same shape as JSON? ...
 A JSON array of objects maps directly to an indexed array of associative arrays in PHP when decoded with json_decode($json, true).
+ 
+## Task 2: storage
+1. What does LOCK_EX do and why does a web application need it?
+   - `LOCK_EX` places an exclusive write lock on the file during `file_put_contents()`, so only one process writes at a time and concurrent requests do not corrupt the file.
+2. What does loadEvents return when the file is damaged? Why not let the error show?
+   - It returns an empty array `[]` (safe fallback). Showing raw errors leaks file paths, structure, and internals to visitors, and can break the page layout.
+3. Why is the data folder blocked with .htaccess?
+   - To prevent visitors from directly downloading or viewing `data/events.json` over HTTP (`Require all denied` returns 403 Forbidden), while PHP can still read it from disk.
+4. What did the test page print for each row?
+   - The event details for each record from `events.json` (such as ID, title, category, date, and place/venue, depending on how `storage_test.php` formats output).
+5. What would happen to the data if two visitors saved at the same instant without a lock?
+   - A race condition: one write can overwrite the other (lost update), or interleaved writes can leave truncated/invalid JSON.
