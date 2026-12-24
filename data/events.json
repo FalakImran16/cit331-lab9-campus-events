@@ -75,5 +75,16 @@
         "email": "society@example.edu",
         "description": "",
         "poster": null
+    },
+    {
+        "id": 8,
+        "title": "<img src=x onerror=alert(1)>",
+        "category": "Talk",
+        "date": "2028-02-04",
+        "place": "Lab 2",
+        "seats": 4,
+        "email": "society@example.edu",
+        "description": "",
+        "poster": null
     }
 ]

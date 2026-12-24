@@ -92,3 +92,16 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - It prevents Apache from executing scripts (such as PHP or CGI) inside `uploads/` and can restrict direct access/indexing so uploaded files stay passive data rather than runnable code.
 4. Which PHP settings limit upload size?
    - `upload_max_filesize` (max size of a single uploaded file), `post_max_size` (max total size of the POST request body, which must be at least as large as `upload_max_filesize`), and `memory_limit` (if scripts/image processing buffer the file in memory).
+
+   ## Task 7: attack table
+| # | What I did | What happened | Code that stopped it |
+| 1 | Added an event with title `<img src=x onerror=alert(1)>` in `add.php` and viewed `events.php` | Shown as plain text; no alert popup ran | Output escaping via `e()` (`htmlspecialchars()`) when rendering event titles |
+| 2 | Opened `events.php?q=<script>alert(1)</script>` | Shown as literal text inside the search input; no script executed | Output escaping via `e()` on the search query value |
+| 3 | Opened `delete.php` directly in the browser address bar (GET) | Returned `405 Method Not Allowed`; `events.json` and `uploads/` unchanged | POST-only method guard in `delete.php` |
+| 4 | Changed hidden `id` to `abc` in DevTools on the delete form and submitted POST | Redirected with "does not exist" message; no data deleted | Integer/existence validation before deleting from `events.json` |
+| 5 | Uploaded a 2 MB image through `add.php` | Rejected with size error message; nothing saved | File size check (`> 1_000_000` bytes) in `add.php` |
+| 6 | Uploaded a text file renamed to `.png` via `add.php` | Rejected with real-image error message; nothing saved | Server-side `finfo` MIME check + `getimagesize()` + random hex naming |
+| 7 | Requested `data/events.json` and `uploads/` directly in the browser | Blocked with `403` / refused directory listing | `.htaccess` rules in `data/` and `uploads/` |
+| 8 | Opened `api/events.php?id=1%20OR%201=1` | Returned `404` JSON error; no SQL/data leak | Strict integer `id` parsing/validation in `api/events.php` |
+
+Something I would still improve (hint: CSRF tokens for forms, login for the admin pages, a real database): Add per-session CSRF tokens on POST forms (including `delete.php`), put admin/write actions behind authentication, and move from `events.json` to a parameterized relational database.
