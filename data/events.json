@@ -64,5 +64,16 @@
         "email": "society@example.edu",
         "description": "Present your best project to a panel and get live feedback.",
         "poster": null
+    },
+    {
+        "id": 7,
+        "title": "Intro to \"PHP\", part 1",
+        "category": "Workshop",
+        "date": "2027-03-15",
+        "place": "Lab 2",
+        "seats": 30,
+        "email": "society@example.edu",
+        "description": "",
+        "poster": null
     }
 ]
