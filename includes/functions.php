@@ -21,3 +21,4 @@ function formatDate(string $iso): string
 {
     $date = DateTimeImmutable::createFromFormat("!Y-m-d", $iso);
     return $date && $date->format("Y-m-d") === $iso ? $date->format("d M Y") : $iso;
+}
