@@ -43,3 +43,14 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - To enforce a strict allowlist of safe, pre-approved messages and block arbitrary user input or injected markup/XSS payloads.
 4. Which array functions calculate the statistics?
    - Typically `array_filter()` (for counting matching subsets like upcoming/past/category), `array_count_values()` or `array_reduce()` (for per-category/summary counts), and `count()` for totals.
+   ## Task 4: add
+1. What is Post-Redirect-Get and which problem does it solve?
+   - A pattern where a successful `POST` responds with a redirect (`Location`) to a `GET` page (`events.php`). It solves duplicate submissions on refresh (`F5`) and avoids the browser's form-resubmission warning.
+2. Which function validated the seats? What does it return for "ten"?
+   - `filter_var()` (with `FILTER_VALIDATE_INT` and range bounds, or `ctype_digit()` depending on your implementation). For `"ten"`, `filter_var("ten", FILTER_VALIDATE_INT)` returns `false`.
+3. How is the date validated (two checks)?
+   - Format/calendar validity check (e.g., `YYYY-MM-DD` / `DateTime` / `checkdate`) and a future/today check so past dates are rejected.
+4. What was the message when I changed the category value in DevTools?
+   - The category validation error message (e.g., asking to choose a valid category from the allowed list), because `in_array($old["category"], CATEGORIES, true)` enforces strict matching against the allowlist and blocks `"Hacking"`.
+5. Where should text be escaped: when it is saved or when it is printed? Why?
+   - When it is printed (output escaping with `htmlspecialchars()`). Storing raw text keeps data honest and avoids double-encoding across JSON, exports, or different contexts.
