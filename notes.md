@@ -55,3 +55,22 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - The category validation error message (e.g., asking to choose a valid category from the allowed list), because `in_array($old["category"], CATEGORIES, true)` enforces strict matching against the allowlist and blocks `"Hacking"`.
 5. Where should text be escaped: when it is saved or when it is printed? Why?
    - When it is printed (output escaping with `htmlspecialchars()`). Storing raw text keeps data honest and avoids double-encoding across JSON, exports, or different contexts.
+
+   ## Task 5: delete and export
+
+| Address | Status | What the page shows |
+| :--- | :--- | :--- |
+| events.php | 200 | Events list page with stats cards, filters, and Delete buttons |
+| delete.php (typed in the address bar) | 302 / 303 (→ 200) or 405 | Rejects non-POST access and redirects to events.php (or returns Method Not Allowed) |
+| nonexistent.php | 404 | Apache "Not Found" error page |
+| data/events.json | 200 (or 403/404) | Raw JSON array of stored events (unless restricted by server rules) |
+| export.php | 200 | Triggers download of events-YYYY-MM-DD.csv with all event rows |
+
+1. Why must delete use POST?
+   - Destructive actions should not happen on GET requests because browsers, prefetching, crawlers, or accidental link clicks can trigger them. POST (with confirmation and PRG redirect) prevents accidental deletions and duplicate submissions on refresh.
+2. What do the two headers in export.php do?
+   - `Content-Type` (e.g., `text/csv; charset=utf-8`) tells the browser the response is CSV text with UTF-8 encoding, and `Content-Disposition: attachment; filename="..."` forces a file download instead of rendering it inline.
+3. Why does delete.php use basename() before unlink()?
+   - `basename()` strips any directory or traversal segments (like `../`), preventing path traversal attacks so `unlink()` can only delete a file inside the intended uploads directory.
+4. What does fputcsv do for a value that contains a comma?
+   - It wraps the field in double quotes (`"..."`) and escapes any internal double quotes (e.g., `""`), keeping commas and quotes inside a single CSV cell.
