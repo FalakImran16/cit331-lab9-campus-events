@@ -43,6 +43,7 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - To enforce a strict allowlist of safe, pre-approved messages and block arbitrary user input or injected markup/XSS payloads.
 4. Which array functions calculate the statistics?
    - Typically `array_filter()` (for counting matching subsets like upcoming/past/category), `array_count_values()` or `array_reduce()` (for per-category/summary counts), and `count()` for totals.
+   
    ## Task 4: add
 1. What is Post-Redirect-Get and which problem does it solve?
    - A pattern where a successful `POST` responds with a redirect (`Location`) to a `GET` page (`events.php`). It solves duplicate submissions on refresh (`F5`) and avoids the browser's form-resubmission warning.
