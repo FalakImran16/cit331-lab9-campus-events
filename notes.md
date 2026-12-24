@@ -23,15 +23,23 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - The event details for each record from `events.json` (such as ID, title, category, date, and place/venue, depending on how `storage_test.php` formats output).
 5. What would happen to the data if two visitors saved at the same instant without a lock?
    - A race condition: one write can overwrite the other (lost update), or interleaved writes can leave truncated/invalid JSON.
-## Task 3: list and filters
+## Task 3: list
+| Address | Events shown |
+| category=Workshop | 2 |
+| when=upcoming | 4 |
+| when=past | 2 |
+| q=lab | 3 |
+| category=Talk&when=past | 0 |
 
-| URL | Events shown / Result |
-| --- | --- |
-| `events.php?category=Workshop` | (count likho, e.g. 2) |
-| `events.php?when=upcoming` | (count likho) |
-| `events.php?when=past` | (count likho) |
-| `events.php?q=lab` | (count likho) |
-| `events.php?category=Talk&when=past` | 0 (none) |
-| `events.php?category=<script>` | (all events, ignored because not in whitelist) |
-| `events.php?msg=added` | Flash message shown |
-| `events.php?msg=<b>hi</b>` | No message shown |
+- `category=<script>`: Ignored because it is not in `CATEGORIES` (whitelist), so all events / default filter behavior stays intact.
+- `msg=added`: Shows the flash message; `msg=<b>hi</b>`: Shows no message because it is not in `$messages`.
+- Step 3.3 (XSS / printing `$_GET["msg"]` directly): If the code echoed `$_GET["msg"]` directly without a whitelist or escaping, an attacker could inject HTML/JavaScript (e.g., `<script>alert(1)</script>` or event handlers), causing Reflected XSS — running arbitrary scripts in a visitor's browser, stealing session/data, or defacing the page.
+
+1. What does `use ($category, $when, $q, $today)` do in the filter function?
+   - It imports those outer variables into the anonymous closure's scope so `array_filter()` can read the active filters and today's date inside the callback.
+2. Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work?
+   - Because ISO-8601 dates (`YYYY-MM-DD`) are zero-padded and ordered from most-significant unit to least-significant (year, then month, then day), so lexicographical string comparison matches chronological order.
+3. Why are the flash messages looked up in an array instead of printed?
+   - To enforce a strict allowlist of safe, pre-approved messages and block arbitrary user input or injected markup/XSS payloads.
+4. Which array functions calculate the statistics?
+   - Typically `array_filter()` (for counting matching subsets like upcoming/past/category), `array_count_values()` or `array_reduce()` (for per-category/summary counts), and `count()` for totals.
