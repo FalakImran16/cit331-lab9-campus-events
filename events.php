@@ -92,18 +92,22 @@ require __DIR__ . "/includes/header.php";
   <tr><th>Poster</th><th>Title</th><th>Category</th><th>Date</th><th>Place</th><th>Seats</th><th></th></tr>
   <?php foreach ($shown as $ev): ?>
     <tr class="<?= $ev["date"] < $today ? "past" : "" ?>">
-      <td><!-- POSTER --></td>
+      <td>
+        <?php if (!empty($ev["poster"])): ?>
+          <img class="thumb" src="uploads/<?= e(basename((string) $ev["poster"])) ?>" alt="Poster of <?= e($ev["title"]) ?>">
+        <?php endif; ?>
+      </td>
       <td><strong><?= e($ev["title"]) ?></strong><br><small><?= e($ev["description"]) ?></small></td>
       <td><span class="tag"><?= e($ev["category"]) ?></span></td>
       <td><?= e(formatDate($ev["date"])) ?></td>
       <td><?= e($ev["place"]) ?></td>
       <td><?= (int) $ev["seats"] ?></td>
-     <td>
-  <form method="post" action="delete.php" onsubmit="return confirm('Delete this event?');">
-    <input type="hidden" name="id" value="<?= (int) $ev["id"] ?>">
-    <button type="submit" class="danger">Delete</button>
-  </form>
-</td>
+      <td>
+        <form method="post" action="delete.php" onsubmit="return confirm('Delete this event?');">
+          <input type="hidden" name="id" value="<?= (int) $ev["id"] ?>">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </td>
     </tr>
   <?php endforeach; ?>
   <?php if (count($shown) === 0): ?>

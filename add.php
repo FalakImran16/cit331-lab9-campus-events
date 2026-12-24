@@ -46,7 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
  
     $poster = null;
-    file = $_FILES["poster"] ?? null;
+    $file = $_FILES["poster"] ?? null;
     if ($file !== null && $file["error"] !== UPLOAD_ERR_NO_FILE) {
         if ($file["error"] !== UPLOAD_ERR_OK) {
             $errors[] = "The poster could not be uploaded (error code " . (int) $file["error"] . ").";
