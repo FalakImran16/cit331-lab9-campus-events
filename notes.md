@@ -74,3 +74,21 @@ A JSON array of objects maps directly to an indexed array of associative arrays 
    - `basename()` strips any directory or traversal segments (like `../`), preventing path traversal attacks so `unlink()` can only delete a file inside the intended uploads directory.
 4. What does fputcsv do for a value that contains a comma?
    - It wraps the field in double quotes (`"..."`) and escapes any internal double quotes (e.g., `""`), keeping commas and quotes inside a single CSV cell.
+
+   ## Task 6: upload
+
+| Test | Result |
+| :--- | :--- |
+| Normal PNG | Accepted; saved with a random hex filename in `uploads/` and shown as a thumbnail on `events.php` |
+| File over 1 MB | Rejected with size error message; event not saved |
+| fake.jpg (really text) | Rejected with real-image error message; event not saved |
+| shell.png (really PHP) | Rejected with real-image error message; event not saved |
+
+1. Why is the real type checked with finfo and not with the file name or the browser's type?
+   - Both the file name (extension) and the browser-supplied MIME type (`$_FILES["poster"]["type"]`) come from the client and can be easily spoofed. `finfo` inspects the actual file contents (magic bytes) on the server, paired with `getimagesize()` to verify it is a genuine image.
+2. Why does the file get a random name?
+   - Generating a random name (such as `bin2hex(random_bytes(8))` plus the validated extension) prevents path traversal attacks (like `../../`), avoids overwriting existing files, and hides original client filenames.
+3. What does .htaccess in uploads protect against?
+   - It prevents Apache from executing scripts (such as PHP or CGI) inside `uploads/` and can restrict direct access/indexing so uploaded files stay passive data rather than runnable code.
+4. Which PHP settings limit upload size?
+   - `upload_max_filesize` (max size of a single uploaded file), `post_max_size` (max total size of the POST request body, which must be at least as large as `upload_max_filesize`), and `memory_limit` (if scripts/image processing buffer the file in memory).
